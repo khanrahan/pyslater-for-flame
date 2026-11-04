@@ -268,7 +268,8 @@ def get_main_menu_custom_ui_actions() -> list[dict[str, Any]]:
     action = {
         'name': 'PySlater for Flame',
         'execute': PySlaterForFlame,
-        'minimumVersion': '2025.0.0.0'
+        'minimumVersion': '2025.0.0.0',
+        'maximumVersion': '2025.9.9.9',
     }
     menu = {'name': menu_name, 'actions': [action]}
     return [menu]
