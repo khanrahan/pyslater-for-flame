@@ -224,12 +224,8 @@ class PySlaterForFlame:
         return []
 
     def _update_html_path(self) -> None:
-        """Show the HTML path from the results, or nothing if disabled."""
-        main = self._windows['main']
-        if main.html_enabled:
-            main.html_path = self._pys.results[-1]
-        else:
-            main.html_path = ''
+        """Show the HTML page path, or nothing if no page was written."""
+        self._windows['main'].html_path = self._pys.destination_html
 
     def _make_slates(self) -> None:
         """Assemble all the arguments and run PySlater."""
