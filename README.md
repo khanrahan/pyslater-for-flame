@@ -10,15 +10,17 @@ Detailed explanation of this script and how it fits into a complete slate workfl
 ## Compatibility
 |Script Version|Flame Version|
 |---|---|
-|v2.X.X|Flame 2025 and newer|
+|v2.X.X|Flame 2025|
 |v1.X.X|Flame 2023.3.2 up to 2024.2|
 
 ## Installation
 
-### Flame 2025 and newer
-To make available to all users on the workstation, copy `pyslater_for_flame.py` to `/opt/Autodesk/shared/python/`
+### Flame 2025
+Extract the release to get the `pyslater-for-flame-#.#.#/` folder.  Keep everything in the folder together.
 
-For specific users, copy `pyslater_for_flame.py` to the appropriate path below...
+To make available to all users on the workstation, copy the `pyslater-for-flame-#.#.#/` folder to `/opt/Autodesk/shared/python/`
+
+For specific users, copy the `pyslater-for-flame-#.#.#/` folder to the appropriate path below...
 |Platform|Path|
 |---|---|
 |Linux|`/home/<user_name>/flame/python/`|
@@ -33,7 +35,7 @@ For specific users, copy `pyslater_for_flame.py` to `/opt/Autodesk/user/<user na
 Finally, inside of Flame, go to Flame (fish) menu `->` Python `->` Rescan Python Hooks
 
 ## Menu
-- Flame Fish Menu `->` Slates... `->` PySlater
+- Flame Fish Menu `->` Slates... `->` PySlater for Flame
 
 ## Acknowledgements
 Heavily influenced by this [Flameslate PHP script](http://github.com/ManChicken1911/flameslater)
