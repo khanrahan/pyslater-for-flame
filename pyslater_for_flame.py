@@ -38,7 +38,9 @@ import re
 import sys
 
 import flame
-from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6 import QtWidgets
+
+from pyslater_for_flame_window_main import WindowMain
 
 TITLE = 'PySlater for Flame'
 VERSION_INFO = (2, 1, 1)
@@ -53,319 +55,6 @@ GSHEET = 'https://docs.google.com/spreadsheets/d/1Sx1WKpJlonNEdL-JeLzsJ6ybL6GxgH
 HTML_TEMPLATE = 'templates/template.html'
 HTML_FILENAME = 'copy_paster.html'
 SETUPS_ROOT = '/opt/Autodesk/project'
-
-
-class FlameButton(QtWidgets.QPushButton):
-    """Custom Qt Flame Button Widget v2.1
-
-    button_name: button text [str]
-    connect: execute when clicked [function]
-    button_color: (optional) normal, blue [str]
-    button_width: (optional) default is 150 [int]
-    button_max_width: (optional) default is 150 [int]
-
-    Usage:
-
-        button = FlameButton(
-            'Button Name', do_something__when_pressed, button_color='blue')
-    """
-
-    def __init__(self, button_name, connect, button_color='normal', button_width=150,
-                 button_max_width=150):
-        super().__init__()
-
-        self.setText(button_name)
-        self.setMinimumSize(QtCore.QSize(button_width, 28))
-        self.setMaximumSize(QtCore.QSize(button_max_width, 28))
-        self.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.clicked.connect(connect)
-        if button_color == 'normal':
-            self.setStyleSheet("""
-                QPushButton {
-                    color: rgb(154, 154, 154);
-                    background-color: rgb(58, 58, 58);
-                    border: none;
-                    font: 14px 'Discreet'}
-                QPushButton:hover {
-                    border: 1px solid rgb(90, 90, 90)}
-                QPushButton:pressed {
-                    color: rgb(159, 159, 159);
-                    background-color: rgb(66, 66, 66);
-                    border: 1px solid rgb(90, 90, 90)}
-                QPushButton:disabled {
-                    color: rgb(116, 116, 116);
-                    background-color: rgb(58, 58, 58);
-                    border: none}
-                QToolTip {
-                    color: rgb(170, 170, 170);
-                    background-color: rgb(71, 71, 71);
-                    border: 10px solid rgb(71, 71, 71)}""")
-        elif button_color == 'blue':
-            self.setStyleSheet("""
-                QPushButton {
-                    color: rgb(190, 190, 190);
-                    background-color: rgb(0, 110, 175);
-                    border: none;
-                    font: 12px 'Discreet'}
-                QPushButton:hover {
-                    border: 1px solid rgb(90, 90, 90)}
-                QPushButton:pressed {
-                    color: rgb(159, 159, 159);
-                    border: 1px solid rgb(90, 90, 90)
-                QPushButton:disabled {
-                    color: rgb(116, 116, 116);
-                    background-color: rgb(58, 58, 58);
-                    border: none}
-                QToolTip {
-                    color: rgb(170, 170, 170);
-                    background-color: rgb(71, 71, 71);
-                    border: 10px solid rgb(71, 71, 71)}""")
-
-
-class FlameLabel(QtWidgets.QLabel):
-    """Custom Qt Flame Label Widget v2.1
-
-    label_name:  text displayed [str]
-    label_type:  (optional) select from different styles:
-                 normal, underline, background. default is normal [str]
-    label_width: (optional) default is 150 [int]
-
-    Usage:
-
-        label = FlameLabel('Label Name', 'normal', 300)
-    """
-
-    def __init__(self, label_name, label_type='normal', label_width=150):
-        super().__init__()
-
-        self.setText(label_name)
-        self.setMinimumSize(label_width, 28)
-        self.setMaximumHeight(28)
-        self.setFocusPolicy(QtCore.Qt.NoFocus)
-
-        # Set label stylesheet based on label_type
-
-        if label_type == 'normal':
-            self.setStyleSheet("""
-                QLabel {
-                    color: rgb(154, 154, 154);
-                    font: 14px 'Discreet'}
-                QLabel:disabled {
-                    color: rgb(106, 106, 106)}""")
-        elif label_type == 'underline':
-            self.setAlignment(QtCore.Qt.AlignCenter)
-            self.setStyleSheet("""
-                QLabel {
-                    color: rgb(154, 154, 154);
-                    border-bottom: 1px inset rgb(40, 40, 40);
-                    font: 14px 'Discreet'}
-                QLabel:disabled {
-                    color: rgb(106, 106, 106)}""")
-        elif label_type == 'background':
-            self.setStyleSheet("""
-                QLabel {
-                    color: rgb(154, 154, 154);
-                    background-color: rgb(30, 30, 30);
-                    padding-left: 5px;
-                    font: 14px 'Discreet'}
-                QLabel:disabled {
-                    color: rgb(106, 106, 106)}""")
-
-
-class FlameLineEdit(QtWidgets.QLineEdit):
-    """Custom Qt Flame Line Edit Widget v2.1
-
-    Main window should include this: window.setFocusPolicy(QtCore.Qt.StrongFocus)
-
-    text: text show [str]
-    width: (optional) width of widget. default is 150. [int]
-    max_width: (optional) maximum width of widget. default is 2000. [int]
-
-    Usage:
-
-        line_edit = FlameLineEdit('Some text here')
-    """
-
-    def __init__(self, text, width=150, max_width=2000):
-        super().__init__()
-
-        self.setText(text)
-        self.setMinimumHeight(28)
-        self.setMinimumWidth(width)
-        self.setMaximumWidth(max_width)
-        self.setFocusPolicy(QtCore.Qt.ClickFocus)
-        self.setStyleSheet("""
-            QLineEdit {
-                color: rgb(154, 154, 154);
-                background-color: rgb(55, 65, 75);
-                selection-color: rgb(38, 38, 38);
-                selection-background-color: rgb(184, 177, 167);
-                border: 1px solid rgb(55, 65, 75);
-                padding-left: 5px;
-                font: 14px 'Discreet'}
-            QLineEdit:focus {background-color: rgb(73, 86, 99)}
-            QLineEdit:hover {border: 1px solid rgb(90, 90, 90)}
-            QLineEdit:disabled {
-                color: rgb(106, 106, 106);
-                background-color: rgb(55, 55, 55);
-                border: 1px solid rgb(55, 55, 55)}
-            QToolTip {
-                color: rgb(170, 170, 170);
-                background-color: rgb(71, 71, 71);
-                border: none}""")
-
-
-class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
-    """Custom Qt Flame Clickable Line Edit Widget with File Browser
-
-    To use:
-
-        FlameLineEditFileBrowse('Python (*.py)', window, file_path='/opt/Autodesk')
-
-    Args:
-        parent:
-            Widget to parent to this widget.
-        filter_type:
-            Type of file browser will filter_type for. If set to 'dir', browser will
-            select directory
-        file_path:
-            Path browser will open to. Default is Autodesk Flame setups path.
-    """
-
-    clicked = QtCore.Signal()
-
-    def __init__(self, filter_type, parent, file_path='', *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        self.filter_type = filter_type
-        self.setText(file_path)
-        self.setParent(parent)
-        self.setMinimumHeight(28)
-        self.setReadOnly(True)
-        self.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.clicked.connect(self.file_browse)
-        self.setStyleSheet("""
-            QLineEdit {
-                color: #898989;
-                background-color: #373e47;
-                font: 14px 'Discreet'}
-            QLineEdit:disabled {
-                color: #6a6a6a;
-                background-color: #373737}""")
-
-    def mousePressEvent(self, event):
-        if event.button() == QtCore.Qt.LeftButton:
-            self.setStyleSheet("""
-                QLineEdit {
-                    color: #bbbbbb;
-                    background-color: #474e58;
-                    font: 14px 'Discreet'}
-                QLineEdit:disabled {
-                    color: #6a6a6a;
-                    background-color: #373737}""")
-            self.clicked.emit()
-            self.setStyleSheet("""
-                QLineEdit {
-                    color: #898989;
-                    background-color: #373e47;
-                    font: 14px 'Discreet'}
-                QLineEdit:disabled {
-                    color: #6a6a6a;
-                    background-color: #373737}""")
-        else:
-            super().mousePressEvent(event)
-
-    def file_browse(self):
-        file_browser = QtWidgets.QFileDialog()
-        dirpath = os.path.dirname(self.text())
-        file_browser.setDirectory(dirpath if os.path.exists(dirpath)
-                                  else flame.projects.current_project.setups_folder
-        )
-
-        # If filter_type set to dir, open Directory Browser, if anything else, open File
-        # Browser
-        if self.filter_type == 'dir':
-            file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
-            if file_browser.exec_():
-                self.setText(file_browser.selectedFiles()[0])
-        else:
-            # Change to ExistingFiles to capture many files
-            file_browser.setFileMode(QtWidgets.QFileDialog.ExistingFile)
-            file_browser.setNameFilter(self.filter_type)
-            if file_browser.exec_():
-                self.setText(file_browser.selectedFiles()[0])
-
-
-class FlamePushButton(QtWidgets.QPushButton):
-    """Custom Qt Flame Push Button Widget
-
-    This is the original Push Button Widget with just the StyleSheet from the most
-    recent iteration on pyflame.com.
-    """
-
-    def __init__(self, name, parent, checked, connect, *args, **kwargs):
-        """ """
-        super().__init__(*args, **kwargs)
-
-        self.setText(name)
-        self.setParent(parent)
-        self.setCheckable(True)
-        self.setChecked(checked)
-        self.clicked.connect(connect)
-        self.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.setMinimumSize(150, 28)
-        self.setMaximumSize(150, 28)
-        self.setStyleSheet("""
-            QPushButton {
-                color: rgb(154, 154, 154);
-                background-color: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(44, 54, 68));
-                text-align: left;
-                border-top: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(44, 54, 68));
-                border-bottom: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(44, 54, 68));
-                border-left: 1px solid rgb(58, 58, 58);
-                border-right: 1px solid rgb(44, 54, 68);
-                padding-left: 5px; font: 14px 'Discreet'}
-            QPushButton:checked {
-                color: rgb(217, 217, 217);
-                background-color: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(71, 71, 71),
-                    stop: .94 rgb(50, 101, 173));
-                text-align: left;
-                border-top: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(71, 71, 71),
-                    stop: .94 rgb(50, 101, 173));
-                border-bottom: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(71, 71, 71),
-                    stop: .94 rgb(50, 101, 173));
-                border-left: 1px solid rgb(71, 71, 71);
-                border-right: 1px solid rgb(50, 101, 173);
-                padding-left: 5px;
-                font: italic}
-            QPushButton:hover {border: 1px solid rgb(90, 90, 90)}'
-            QPushButton:disabled {
-                color: #6a6a6a;
-                background-color: qlineargradient(
-                    x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(50, 50, 50));
-                font: light;
-                border: none}
-            QToolTip {
-                color: rgb(170, 170, 170);
-                background-color: rgb(71, 71, 71);
-                border: 10px solid rgb(71, 71, 71)}""")
 
 
 class PySlater:
@@ -922,296 +611,6 @@ class PySlater:
         return self.results
 
 
-class MainWindow(QtWidgets.QWidget):
-    """A view class for the main window."""
-    signal_url_copy = QtCore.Signal()
-    signal_csv_copy = QtCore.Signal()
-    signal_filter_exclude = QtCore.Signal()
-    signal_filter_include = QtCore.Signal()
-    signal_template = QtCore.Signal()
-    signal_html = QtCore.Signal()
-    signal_html_copy = QtCore.Signal()
-    signal_ok = QtCore.Signal()
-    signal_close = QtCore.Signal()
-
-    def __init__(self, parent_widget=None):
-        """Initialize the instance."""
-        super().__init__(parent=parent_widget)
-        self.init_window()
-
-    def init_window(self):
-        """Create the pyside objects and layout the window."""
-        self.setMinimumSize(1000, 756)
-        self.setStyleSheet('background-color: #272727')
-        self.setWindowTitle(VERSION_TITLE)
-
-        # Mac needs this to close the window
-        self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-
-        # Keeps on top of Flame but not other windows
-        self.setWindowFlags(QtCore.Qt.Tool)
-
-        # Labels
-        self.input_label = FlameLabel('Input', 'underline')
-        self.url_label = FlameLabel('Spreadsheet URL', 'normal')
-        self.csv_label = FlameLabel('CSV File', 'normal')
-
-        self.filter_label = FlameLabel('Filtering', 'underline')
-
-        self.output_label = FlameLabel('Output', 'underline')
-        self.output_path_label = FlameLabel('Path', 'normal')
-        self.output_pattern_label = FlameLabel('Pattern', 'normal')
-
-        # Buttons
-        self.ok_btn = FlameButton('Ok', self.signal_ok.emit, button_color='blue')
-        self.close_btn = FlameButton('Close', self.signal_close.emit)
-        self.url_copy_btn = FlameButton('Copy', self.signal_url_copy.emit)
-        self.csv_copy_btn = FlameButton('Copy', self.signal_csv_copy.emit)
-
-        self.filter_exclude_btn = FlamePushButton(
-            'Exclude', self, False, self.signal_filter_exclude.emit)
-        self.filter_include_btn = FlamePushButton(
-            'Include', self, False, self.signal_filter_include.emit)
-
-        self.ttg_template_btn = FlamePushButton(
-            'TTG Template', self, True, self.signal_template.emit)
-        self.html_btn = FlamePushButton(
-            'HTML', self, True, self.signal_html.emit)
-        self.html_copy_btn = FlameButton('Copy', self.signal_html_copy.emit)
-
-        # Line Edits
-        self.url_line_edit = FlameLabel(GSHEET, 'background')
-
-        self.csv_path_line_edit = FlameLineEditFileBrowse('*.csv', self)
-
-        self.filter_include_line_edit = FlameLineEdit('')
-        self.filter_include_line_edit.setEnabled(False)  # initial state
-
-        self.filter_exclude_line_edit = FlameLineEdit('')
-        self.filter_exclude_line_edit.setEnabled(False)  # initial state
-
-        self.output_path_line_edit = FlameLineEditFileBrowse('dir', self)
-
-        self.output_pattern_line_edit = FlameLineEdit(DEFAULT_OUTPUT_TTG)
-
-        self.ttg_path_line_edit = FlameLineEditFileBrowse('*.ttg', self)
-
-        self.html_path_line_edit = FlameLabel('', 'background')
-
-        # Text Field
-        self.text = QtWidgets.QPlainTextEdit()
-        self.text.setFont('Monospace')
-        self.text.setReadOnly(True)
-
-        # Layout - Input
-        self.grid1 = QtWidgets.QGridLayout()
-        self.grid1.setVerticalSpacing(10)
-        self.grid1.setHorizontalSpacing(10)
-        self.grid1.addWidget(self.input_label, 0, 0, 1, 3)
-        self.grid1.addWidget(self.url_label, 1, 0)
-        self.grid1.addWidget(self.url_line_edit, 1, 1)
-        self.grid1.addWidget(self.url_copy_btn, 1, 2)
-        self.grid1.addWidget(self.csv_label, 2, 0)
-        self.grid1.addWidget(self.csv_path_line_edit, 2, 1)
-        self.grid1.addWidget(self.csv_copy_btn, 2, 2)
-        self.grid1.addWidget(self.ttg_template_btn, 3, 0)
-        self.grid1.addWidget(self.ttg_path_line_edit, 3, 1)
-
-        # Layout - Filtering
-        self.grid2 = QtWidgets.QGridLayout()
-        self.grid2.setVerticalSpacing(10)
-        self.grid2.setHorizontalSpacing(10)
-        self.grid2.addWidget(self.filter_label, 0, 0, 1, 3)
-        self.grid2.addWidget(self.filter_include_btn, 1, 0)
-        self.grid2.addWidget(self.filter_include_line_edit, 1, 1)
-        self.grid2.addWidget(self.filter_exclude_btn, 2, 0)
-        self.grid2.addWidget(self.filter_exclude_line_edit, 2, 1)
-        self.grid2.setColumnMinimumWidth(2, 150)  # match the copy buttons
-
-        # Layout - Output
-        self.grid3 = QtWidgets.QGridLayout()
-        self.grid3.setVerticalSpacing(10)
-        self.grid3.setHorizontalSpacing(10)
-        self.grid3.addWidget(self.output_label, 0, 0, 1, 3)
-        self.grid3.addWidget(self.output_path_label, 1, 0)
-        self.grid3.addWidget(self.output_path_line_edit, 1, 1)
-        self.grid3.addWidget(self.output_pattern_label, 2, 0)
-        self.grid3.addWidget(self.output_pattern_line_edit, 2, 1)
-        self.grid3.addWidget(self.html_btn, 3, 0)
-        self.grid3.addWidget(self.html_path_line_edit, 3, 1)
-        self.grid3.addWidget(self.html_copy_btn, 3, 2)
-
-        # Layout
-        self.hbox01 = QtWidgets.QHBoxLayout()
-        self.hbox01.addStretch(1)
-        self.hbox01.addWidget(self.close_btn)
-        self.hbox01.addWidget(self.ok_btn)
-
-        self.vbox = QtWidgets.QVBoxLayout()
-        self.vbox.setContentsMargins(20, 20, 20, 20)
-        self.vbox.addLayout(self.grid1)
-        self.vbox.addSpacing(20)
-        self.vbox.addLayout(self.grid2)
-        self.vbox.addSpacing(20)
-        self.vbox.addLayout(self.grid3)
-        self.vbox.addSpacing(20)
-        self.vbox.addLayout(self.hbox01)
-        self.vbox.addSpacing(10)
-        self.vbox.addWidget(self.text)
-
-        self.setLayout(self.vbox)
-
-        # Center Window
-        self.center_window()
-
-    def center_window(self):
-        """Center the window on screen.
-
-        Important to note this is centering the window BEFORE it is shown.  frameSize is
-        based on setMinimumSize until the window is shown with show(), THEN it will
-        reflect actual size.  Therefore, its important to have your setMinimumSize be
-        very close to final size.
-        """
-        resolution = QtGui.QGuiApplication.primaryScreen().screenGeometry()
-        self.move(
-                (resolution.width() / 2) - (self.frameSize().width() / 2),
-                (resolution.height() / 2) - (self.frameSize().height() / 2))
-
-    def text_append(self, info):
-        """Append to the text box log."""
-        self.text.appendPlainText(info)
-
-    def text_clear(self):
-        """Clear the text box log."""
-        self.text.clear()
-
-    @property
-    def url(self):
-        """Get or set the URL input field."""
-        return self.url_line_edit.text()
-
-    @url.setter
-    def url(self, string):
-        self.url_line_edit.setText(string)
-
-    @property
-    def csv(self):
-        """Get or set the CSV input field."""
-        return self.csv_path_line_edit.text()
-
-    @csv.setter
-    def csv(self, string):
-        self.csv_path_line_edit.setText(string)
-
-    @property
-    def filter_include_btn_enabled(self):
-        """Get or set the checked state of the Filter Include button."""
-        return self.filter_include_btn.isChecked()
-
-    @filter_include_btn_enabled.setter
-    def filter_include_btn_enabled(self, boolean):
-        self.filter_include_btn.setChecked(boolean)
-
-    @property
-    def filter_include_enabled(self):
-        """Get or set the enabled state of the Filter Include input field."""
-        return self.filter_include_line_edit.isEnabled()
-
-    @filter_include_enabled.setter
-    def filter_include_enabled(self, boolean):
-        self.filter_include_line_edit.setEnabled(boolean)
-
-    @property
-    def filter_include(self):
-        """Get or set Filter Exclude input field."""
-        return self.filter_include_line_edit.text()
-
-    @filter_include.setter
-    def filter_include(self, string):
-        self.filter_include_line_edit.setText(string)
-
-    @property
-    def filter_exclude_btn_enabled(self):
-        """Get or set the checked state of the Filter Exclude button."""
-        return self.filter_exclude_btn.isChecked()
-
-    @filter_exclude_btn_enabled.setter
-    def filter_exclude_btn_enabled(self, boolean):
-        self.filter_exclude_btn.setChecked(boolean)
-
-    @property
-    def filter_exclude_enabled(self):
-        """Get or set the enabled state of the Filter Exclude input field."""
-        return self.filter_exclude_line_edit.isEnabled()
-
-    @filter_exclude_enabled.setter
-    def filter_exclude_enabled(self, boolean):
-        self.filter_exclude_line_edit.setEnabled(boolean)
-
-    @property
-    def filter_exclude(self):
-        """Get or set the Filter Exclude input field."""
-        return self.filter_exclude_line_edit.text()
-
-    @filter_exclude.setter
-    def filter_exclude(self, string):
-        self.filter_exclude_line_edit.setText(string)
-
-    @property
-    def path(self):
-        """Get or set the Output Path input field."""
-        return self.output_path_line_edit.text()
-
-    @path.setter
-    def path(self, string):
-        self.output_path_line_edit.setText(string)
-
-    @property
-    def pattern(self):
-        """Get or set the Pattern input field."""
-        return self.output_pattern_line_edit.text()
-
-    @pattern.setter
-    def pattern(self, string):
-        self.output_pattern_line_edit.setText(string)
-
-    @property
-    def template_enabled(self):
-        """Get or set whether the Template input field is enabled."""
-        return self.ttg_path_line_edit.isEnabled()
-
-    @template_enabled.setter
-    def template_enabled(self, boolean):
-        self.ttg_path_line_edit.setEnabled(boolean)
-
-    @property
-    def template(self):
-        """Get or set the Template input field."""
-        return self.ttg_path_line_edit.text()
-
-    @template.setter
-    def template(self, string):
-        self.ttg_path_line_edit.setText(string)
-
-    @property
-    def html_enabled(self):
-        """Get or set whether the HTML path is enabled."""
-        return self.html_path_line_edit.isEnabled()
-
-    @html_enabled.setter
-    def html_enabled(self, boolean):
-        self.html_path_line_edit.setEnabled(boolean)
-
-    @property
-    def html(self):
-        """Get or set the HTML input field."""
-        return self.html_path_line_edit.text()
-
-    @html.setter
-    def html(self, string):
-        self.html_path_line_edit.setText(string)
-
-
 class PySlaterFlame:
     """GUI menu for Flame to interact with the PySlater command line tool."""
 
@@ -1233,7 +632,9 @@ class PySlaterFlame:
             [self.cmd_dir, DEFAULT_TEMPLATE])
 
         self.parent_window = self.get_flame_main_window()
-        self.main_window = MainWindow(self.parent_window)
+        self.main_window = WindowMain(VERSION_TITLE, self.parent_window)
+        self.main_window.url = GSHEET
+        self.main_window.output_pattern = DEFAULT_OUTPUT_TTG
         self.main_window.signal_ok.connect(self.okay_button)
         self.main_window.signal_close.connect(self.close_button)
         self.main_window.signal_url_copy.connect(self.copy_url_to_clipboard)
@@ -1243,9 +644,9 @@ class PySlaterFlame:
         self.main_window.signal_template.connect(self.ttg_btn_toggle)
         self.main_window.signal_html.connect(self.html_btn_toggle)
         self.main_window.signal_html_copy.connect(self.copy_html_to_clipboard)
-        self.main_window.csv = self.default_path
-        self.main_window.path = self.default_path
-        self.main_window.template = self.ttg_file_path
+        self.main_window.csv_path = self.default_path
+        self.main_window.output_path = self.default_path
+        self.main_window.template_path = self.ttg_file_path
         self.main_window.show()
 
     @staticmethod
@@ -1298,12 +699,12 @@ class PySlaterFlame:
 
     def copy_csv_to_clipboard(self):
         """Copy CSV to clipboard and send message to QWidget."""
-        self.copy_to_clipboard(self.main_window.csv)
+        self.copy_to_clipboard(self.main_window.csv_path)
         self.message_window('CSV file path copied to clipboard.')
 
     def copy_html_to_clipboard(self):
         """Copy HTML to clipboard and send message to QWidget."""
-        self.copy_to_clipboard(self.main_window.html)
+        self.copy_to_clipboard(self.main_window.html_path)
         self.message_window('HTML file path copied to clipboard.')
 
     def copy_url_to_clipboard(self):
@@ -1319,7 +720,7 @@ class PySlaterFlame:
         """
         if not self.main_window.filter_exclude_enabled:
             self.main_window.filter_exclude_enabled = True
-            self.main_window.filter_include_btn_enabled = False
+            self.main_window.filter_include_checked = False
             self.main_window.filter_include_enabled = False
         else:
             self.main_window.filter_exclude_enabled = False
@@ -1332,7 +733,7 @@ class PySlaterFlame:
         """
         if not self.main_window.filter_include_enabled:
             self.main_window.filter_include_enabled = True
-            self.main_window.filter_exclude_btn_enabled = False
+            self.main_window.filter_exclude_checked = False
             self.main_window.filter_exclude_enabled = False
         else:
             self.main_window.filter_include_enabled = True
@@ -1388,15 +789,15 @@ class PySlaterFlame:
 
     def get_ttg_file_path(self):
         """Gets attribute containing path to the TTG if enabled in GUI."""
-        return self.main_window.template if self.main_window.template_enabled else ''
+        return self.main_window.template_path if self.main_window.template_enabled else ''
 
     def get_output_template(self):
         """Assemble initial output template filepath."""
-        return os.path.join(self.main_window.path, self.main_window.pattern)
+        return os.path.join(self.main_window.output_path, self.main_window.output_pattern)
 
     def message_window(self, info):
         """Print message to the bottom section of the QWidget main window."""
-        self.main_window.text_append(info)
+        self.main_window.log_append(info)
 
     def message(self, info):
         """Print message to shell window & QWidget."""
@@ -1406,13 +807,13 @@ class PySlaterFlame:
     def update_html_line_edit(self):
         """Retrieve HTML from returned results, display path in main window."""
         if self.main_window.html_enabled:
-            self.main_window.html = self.pys.results[-1]
+            self.main_window.html_path = self.pys.results[-1]
         else:
-            self.main_window.html = ''
+            self.main_window.html_path = ''
 
     def okay_button(self):
         """Okay button pressed."""
-        self.main_window.text_clear()
+        self.main_window.log_clear()
         self.make_slates()
         self.update_html_line_edit()  # update HTML line if HTML file now exists
 
@@ -1425,7 +826,7 @@ class PySlaterFlame:
         """Assemble all the attributes and run it."""
         # Run the PySlater class
         self.pys = PySlater(
-            csv_file=self.main_window.csv,
+            csv_file=self.main_window.csv_path,
             filter_include=self.get_filter_include(),
             filter_exclude=self.get_filter_exclude(),
             force_overwrite=True,
