@@ -1,16 +1,17 @@
 """Tests for PySlater."""
 
 import csv
+import re
 from pathlib import Path
 
 import pytest
 
-from pyslater_for_flame_setup_text_node import SetupTextNode
+from pyslater_for_flame_setup_type_node import SetupTypeNode
 from pyslater_for_flame_slater import PySlater
 
 SAMPLE_CSV = Path(__file__).parent / 'sample_spreadsheet.csv'
-TEMPLATE_TTG = Path(__file__).parent / 'default_template_16x9.ttg'
-OUTPUT_NAME = '<Spot Code>_<Duration>_<Title>.ttg'
+TEMPLATE_TYPE = Path(__file__).parent / 'default_template_16x9.type_node'
+OUTPUT_NAME = '<Spot Code>_<Duration>_<Title>.type_node'
 SAMPLE_NAMES = [
     'XYZ0001100H_90_2009_Brand_Film_1_90',
     'XYZ0001101H_45_2009_Brand_Film_1_45',
@@ -35,7 +36,7 @@ def run_slater(
     tmp_path: Path,
     csv_file: Path = SAMPLE_CSV,
     output: str = OUTPUT_NAME,
-    setup_path: Path | None = TEMPLATE_TTG,
+    setup_path: Path | None = TEMPLATE_TYPE,
     **kwargs: object,
 ) -> tuple[list[str], list[str]]:
     messages: list[str] = []
@@ -43,7 +44,7 @@ def run_slater(
         csv_file=str(csv_file),
         output=str(tmp_path / 'out' / output),
         message=messages.append,
-        setup=SetupTextNode(str(setup_path)) if setup_path else None,
+        setup=SetupTypeNode(str(setup_path)) if setup_path else None,
         **kwargs,
     )
     results = slater.run()
@@ -54,29 +55,29 @@ def names(results: list[str]) -> list[str]:
     return [Path(result).stem for result in results]
 
 
-def ttg_text(value: str) -> str:
-    return ' '.join(str(ord(char)) for char in value)
+def read_exact(path: Path) -> str:
+    with path.open(encoding='utf-8', newline='') as handle:
+        return handle.read()
 
 
-def expected_ttg_lines(replacements: dict[str, str]) -> list[str]:
-    template = TEMPLATE_TTG.read_text(encoding='utf-8').splitlines()
-    keyword_numbers = {
-        number: ''.join(chr(int(code)) for code in line.split()[2:-1])
-        for number, line in enumerate(template, 1)
-        if line.startswith('Text 60') and line.endswith('62')
-    }
-    lines = []
-    for number, line in enumerate(template, 1):
-        if number in keyword_numbers:
-            continue
-        if number + 1 in keyword_numbers:
-            word = keyword_numbers[number + 1]
-            encoded = ttg_text(replacements.get(word, ''))
-            lines.append(f'TextLength {len(encoded.split())}')
-            lines.append(f'Text {encoded}')
-        else:
-            lines.append(line)
-    return lines
+def encode(value: str) -> str:
+    return ' ' + ' '.join(str(ord(char)) for char in value)
+
+
+def text_element(value: str) -> str:
+    return f'<Text>{encode(value)}</Text>'
+
+
+def expected_type_node(replacements: dict[str, str]) -> str:
+    template = read_exact(TEMPLATE_TYPE)
+
+    def replace_element(match: re.Match[str]) -> str:
+        word = ''.join(chr(int(code)) for code in match[1].split())
+        keyword = re.fullmatch(r'<([^<>]+)>', word)
+        assert keyword, f'template text is not a lone keyword: {word!r}'
+        return text_element(replacements.get(keyword[1], ''))
+
+    return re.sub(r'<Text>([^<]*)</Text>', replace_element, template)
 
 
 # Static helpers
@@ -125,11 +126,11 @@ def test_expand_row_notation_reversed_range() -> None:
 
 
 def test_filename_no_ext() -> None:
-    assert PySlater._filename_no_ext('/some/dir/file.name.ttg') == 'file.name'
+    assert PySlater._filename_no_ext('/some/dir/file.name.type_node') == 'file.name'
 
 
 def test_common_path() -> None:
-    paths = ['/a/b/one.ttg', '/a/b/two.ttg']
+    paths = ['/a/b/one.type_node', '/a/b/two.type_node']
     assert PySlater._common_path(paths) == '/a/b'
 
 
@@ -158,17 +159,16 @@ def test_run_sample_html_contains_names(tmp_path: Path) -> None:
         assert f'data-clipboard-text="{name}"' in html
 
 
-def test_run_sample_ttg_tokens_encoded_and_other_lines_match_template(
+def test_run_sample_type_node_tokens_encoded_and_other_content_matches_template(
     tmp_path: Path,
 ) -> None:
     results, _ = run_slater(tmp_path)
     with SAMPLE_CSV.open(encoding='utf-8', newline='') as handle:
         rows = list(csv.reader(handle))
     row = dict(zip(rows[0], rows[1], strict=True))
-    written = Path(results[0]).read_text(encoding='utf-8').splitlines()
-    assert written == expected_ttg_lines(row)
-    assert 'TextLength 11' in written
-    assert f'Text {ttg_text(row["Title"])}' in written
+    written = read_exact(Path(results[0]))
+    assert written == expected_type_node(row)
+    assert text_element(row['Title']) in written
 
 
 # Row handling
@@ -184,7 +184,7 @@ def test_empty_rows_are_skipped(tmp_path: Path) -> None:
     csv_file = tmp_path / 'in.csv'
     csv_file.write_text('Name,Code\n,\n\nfoo,bar\n', encoding='utf-8')
     results, messages = run_slater(
-        tmp_path, csv_file, '<Name>.ttg', dry_run=True, html=False
+        tmp_path, csv_file, '<Name>.type_node', dry_run=True, html=False
     )
     assert names(results) == ['foo']
     assert messages.count('Row 02 - Skipping - Empty row') == 1
@@ -225,7 +225,7 @@ def test_dry_run_writes_nothing(tmp_path: Path) -> None:
 
 
 def test_skip_existing_keeps_old_file(tmp_path: Path) -> None:
-    existing = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.ttg'
+    existing = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.type_node'
     existing.parent.mkdir()
     existing.write_text('old', encoding='utf-8')
     results, _ = run_slater(tmp_path, skip_existing=True, html=False)
@@ -234,7 +234,7 @@ def test_skip_existing_keeps_old_file(tmp_path: Path) -> None:
 
 
 def test_force_overwrite_replaces_old_file(tmp_path: Path) -> None:
-    existing = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.ttg'
+    existing = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.type_node'
     existing.parent.mkdir()
     existing.write_text('old', encoding='utf-8')
     results, _ = run_slater(tmp_path, force_overwrite=True, html=False)
@@ -245,7 +245,7 @@ def test_force_overwrite_replaces_old_file(tmp_path: Path) -> None:
 def test_overwrite_prompt_n_skips_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    existing = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.ttg'
+    existing = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.type_node'
     existing.parent.mkdir()
     existing.write_text('old', encoding='utf-8')
     monkeypatch.setattr('builtins.input', lambda _prompt: 'n')
@@ -264,12 +264,14 @@ def test_html_false_writes_no_html(tmp_path: Path) -> None:
 
 
 def test_output_tokens_by_column_number(tmp_path: Path) -> None:
-    results, _ = run_slater(tmp_path, output='<5>_<6>.ttg', html=False)
+    results, _ = run_slater(tmp_path, output='<5>_<6>.type_node', html=False)
     assert names(results)[:2] == ['XYZ0001100H_90', 'XYZ0001101H_45']
 
 
 def test_output_tokens_by_name(tmp_path: Path) -> None:
-    results, _ = run_slater(tmp_path, output='<Spot Code>-<Client>.ttg', html=False)
+    results, _ = run_slater(
+        tmp_path, output='<Spot Code>-<Client>.type_node', html=False
+    )
     assert names(results)[0] == 'XYZ0001100H-Saturn_LLC'
 
 
@@ -279,14 +281,14 @@ def test_row_missing_token_value_is_skipped(tmp_path: Path) -> None:
         [['Name', 'Code'], ['one', 'a'], ['', 'b'], ['three', 'c']],
     )
     results, messages = run_slater(
-        tmp_path, csv_file, '<Name>.ttg', dry_run=True, html=False
+        tmp_path, csv_file, '<Name>.type_node', dry_run=True, html=False
     )
     assert names(results) == ['one', 'three']
     assert 'Row 03 - Skipping - Could not assemble output path.' in messages
 
 
 def test_unknown_output_token_skips_every_row(tmp_path: Path) -> None:
-    results, messages = run_slater(tmp_path, output='<Nope>.ttg', html=False)
+    results, messages = run_slater(tmp_path, output='<Nope>.type_node', html=False)
     assert results == []
     assert 'Row 02 - Skipping - Could not assemble output path.' in messages
 
@@ -294,11 +296,10 @@ def test_unknown_output_token_skips_every_row(tmp_path: Path) -> None:
 def test_template_keyword_without_csv_column_is_blanked(tmp_path: Path) -> None:
     rows = [['Spot Code', 'Title'], ['ABC', 'Hello']]
     csv_file = write_csv(tmp_path / 'in.csv', rows)
-    results, _ = run_slater(tmp_path, csv_file, '<Spot Code>.ttg', html=False)
-    written = Path(results[0]).read_text(encoding='utf-8').splitlines()
-    assert written == expected_ttg_lines({'Spot Code': 'ABC', 'Title': 'Hello'})
-    assert 'TextLength 0' in written
-    assert 'Text ' in written
+    results, _ = run_slater(tmp_path, csv_file, '<Spot Code>.type_node', html=False)
+    written = read_exact(Path(results[0]))
+    assert written == expected_type_node({'Spot Code': 'ABC', 'Title': 'Hello'})
+    assert text_element('') in written
 
 
 # Messages and errors
@@ -306,8 +307,8 @@ def test_template_keyword_without_csv_column_is_blanked(tmp_path: Path) -> None:
 
 def test_message_callback_receives_messages(tmp_path: Path) -> None:
     _, messages = run_slater(tmp_path)
-    assert messages[0] == f'Found 11 keywords in {TEMPLATE_TTG}'
-    assert messages[1].startswith('Agency, Client, Product')
+    assert messages[0] == f'Found 5 keywords in {TEMPLATE_TYPE}'
+    assert messages[1] == 'Title, Spot Code, Duration, Audio, Date'
     assert messages[2] == f'Found 11 rows in {SAMPLE_CSV}'
     assert messages[-1] == 'Done!'
 
@@ -315,7 +316,7 @@ def test_message_callback_receives_messages(tmp_path: Path) -> None:
 def test_message_defaults_to_print(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    slater = PySlater(csv_file=str(SAMPLE_CSV), output=str(tmp_path / '<1>.ttg'))
+    slater = PySlater(csv_file=str(SAMPLE_CSV), output=str(tmp_path / '<1>.type_node'))
     slater.run()
     assert capsys.readouterr().out.endswith('Done!\n')
 
@@ -333,9 +334,9 @@ def test_csv_with_embedded_newline_is_not_valid(tmp_path: Path) -> None:
     assert results == []
 
 
-def test_missing_ttg_template(tmp_path: Path) -> None:
+def test_missing_type_node_template(tmp_path: Path) -> None:
     _, messages = run_slater(
-        tmp_path, setup_path=tmp_path / 'missing.ttg', dry_run=True
+        tmp_path, setup_path=tmp_path / 'missing.type_node', dry_run=True
     )
     assert 'Template file not found!' in messages
 
@@ -371,7 +372,7 @@ def test_destination_html_is_the_page_written(tmp_path: Path) -> None:
         csv_file=str(SAMPLE_CSV),
         output=str(tmp_path / 'out' / OUTPUT_NAME),
         message=lambda _message: None,
-        setup=SetupTextNode(str(TEMPLATE_TTG)),
+        setup=SetupTypeNode(str(TEMPLATE_TYPE)),
     )
     results = slater.run()
     assert slater.destination_html == results[-1]
@@ -388,7 +389,7 @@ def test_header_row_two_takes_output_names_from_second_row(
     results, _ = run_slater(
         tmp_path,
         csv_file,
-        '<Code>.ttg',
+        '<Code>.type_node',
         row_header=2,
         dry_run=True,
         html=False,
@@ -403,7 +404,7 @@ def test_header_row_beyond_the_csv_leaves_only_column_numbers(
     results, _ = run_slater(
         tmp_path,
         csv_file,
-        '<1>.ttg',
+        '<1>.type_node',
         row_header=9,
         dry_run=True,
         html=False,
@@ -414,7 +415,7 @@ def test_header_row_beyond_the_csv_leaves_only_column_numbers(
 def test_empty_column_token_skips_the_row(tmp_path: Path) -> None:
     csv_file = write_csv(tmp_path / 'in.csv', [['Name', 'Code'], ['', 'b']])
     results, messages = run_slater(
-        tmp_path, csv_file, '<0>_<1>.ttg', dry_run=True, html=False
+        tmp_path, csv_file, '<0>_<1>.type_node', dry_run=True, html=False
     )
     assert results == []
     assert 'Row 02 - Skipping - Could not assemble output path.' in messages
@@ -422,18 +423,20 @@ def test_empty_column_token_skips_the_row(tmp_path: Path) -> None:
 
 def test_column_number_past_the_end_of_a_row_skips_it(tmp_path: Path) -> None:
     csv_file = write_csv(tmp_path / 'in.csv', [['Name'], ['a']])
-    results, _ = run_slater(tmp_path, csv_file, '<7>.ttg', dry_run=True, html=False)
+    results, _ = run_slater(
+        tmp_path, csv_file, '<7>.type_node', dry_run=True, html=False
+    )
     assert results == []
 
 
 @pytest.mark.parametrize(
     ('output', 'name'),
     [
-        ('{oops<Code>.ttg', '{oopsb'),
-        ('oops}<Code>.ttg', 'oops}b'),
-        ('{0}<Code>.ttg', '{0}b'),
-        ('a<b<Code>.ttg', 'a<bb'),
-        ('a>b<Code>.ttg', 'a>bb'),
+        ('{oops<Code>.type_node', '{oopsb'),
+        ('oops}<Code>.type_node', 'oops}b'),
+        ('{0}<Code>.type_node', '{0}b'),
+        ('a<b<Code>.type_node', 'a<bb'),
+        ('a>b<Code>.type_node', 'a>bb'),
     ],
 )
 def test_other_symbols_in_output_are_left_alone(
@@ -446,11 +449,15 @@ def test_other_symbols_in_output_are_left_alone(
 
 def test_csv_entries_are_not_treated_as_tokens(tmp_path: Path) -> None:
     csv_file = write_csv(tmp_path / 'in.csv', [['Name', 'Code'], ['<Code>', 'b']])
-    results, _ = run_slater(tmp_path, csv_file, '<Name>.ttg', dry_run=True, html=False)
+    results, _ = run_slater(
+        tmp_path, csv_file, '<Name>.type_node', dry_run=True, html=False
+    )
     assert names(results) == ['Code']
 
 
-@pytest.mark.parametrize('output', ['<Spot Code>.ttg', 'sub/<Spot Code>.ttg'])
+@pytest.mark.parametrize(
+    'output', ['<Spot Code>.type_node', 'sub/<Spot Code>.type_node']
+)
 def test_uncreatable_output_folder_skips_every_slate(
     tmp_path: Path, output: str
 ) -> None:
@@ -461,7 +468,7 @@ def test_uncreatable_output_folder_skips_every_slate(
         csv_file=str(SAMPLE_CSV),
         output=str(blocker / output),
         message=messages.append,
-        setup=SetupTextNode(str(TEMPLATE_TTG)),
+        setup=SetupTypeNode(str(TEMPLATE_TYPE)),
     )
     results = slater.run()
     assert results == []
@@ -469,8 +476,8 @@ def test_uncreatable_output_folder_skips_every_slate(
     assert 'Skipping HTML - no slates.' in messages
 
 
-def test_failed_ttg_write_is_skipped(tmp_path: Path) -> None:
-    blocked = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.ttg'
+def test_failed_type_node_write_is_skipped(tmp_path: Path) -> None:
+    blocked = tmp_path / 'out' / f'{SAMPLE_NAMES[0]}.type_node'
     blocked.mkdir(parents=True)
     results, messages = run_slater(tmp_path, row_include='2-3', force_overwrite=True)
     assert names(results[:-1]) == [SAMPLE_NAMES[1]]
@@ -486,7 +493,7 @@ def test_failed_html_write_is_skipped(tmp_path: Path) -> None:
         csv_file=str(SAMPLE_CSV),
         output=str(tmp_path / 'out' / OUTPUT_NAME),
         message=messages.append,
-        setup=SetupTextNode(str(TEMPLATE_TTG)),
+        setup=SetupTypeNode(str(TEMPLATE_TYPE)),
     )
     results = slater.run()
     assert names(results) == SAMPLE_NAMES

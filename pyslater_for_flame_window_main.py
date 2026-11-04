@@ -23,7 +23,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     This class provides the primary interface for the application, including:
     - Spreadsheet URL and CSV file path, each with a Copy button
-    - TTG template path
+    - Type template path
     - Include and Exclude filters
     - Output path and filename pattern
     - HTML page path with a Copy button
@@ -37,7 +37,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         signal_csv_copy: Emitted when the CSV Copy button is clicked.
         signal_filter_exclude: Emitted when the Exclude button is clicked.
         signal_filter_include: Emitted when the Include button is clicked.
-        signal_template: Emitted when the TTG Template button is clicked.
+        signal_template: Emitted when the Type Template button is clicked.
         signal_html: Emitted when the HTML button is clicked.
         signal_html_copy: Emitted when the HTML Copy button is clicked.
         signal_ok: Emitted when the Ok button is clicked.
@@ -96,7 +96,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
     def _init_line_edits(self) -> None:
         """Initialize all line edit widgets used in the window."""
         self._line_edits['csv_path'] = PyFlameLineEditFileBrowse('*.csv')
-        self._line_edits['template_path'] = PyFlameLineEditFileBrowse('*.ttg')
+        self._line_edits['template_path'] = PyFlameLineEditFileBrowse('*.type_node')
 
         self._line_edits['filter_include'] = PyFlameLineEdit('')
         self._line_edits['filter_include'].setEnabled(False)
@@ -126,7 +126,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         self._buttons['filter_include'].clicked.connect(
             self.signal_filter_include.emit)
 
-        self._buttons['template'] = PyFlamePushButton('TTG Template', True)
+        self._buttons['template'] = PyFlamePushButton('Type Template', True)
         self._buttons['template'].clicked.connect(self.signal_template.emit)
         self._buttons['html'] = PyFlamePushButton('HTML', True)
         self._buttons['html'].clicked.connect(self.signal_html.emit)
@@ -264,7 +264,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def template_path(self) -> str:
-        """Get or set the TTG template path."""
+        """Get or set the Type template path."""
         return self._line_edits['template_path'].text()
 
     @template_path.setter
@@ -273,7 +273,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def template_enabled(self) -> bool:
-        """Get or set whether the TTG template path field is enabled."""
+        """Get or set whether the Type template path field is enabled."""
         return self._line_edits['template_path'].isEnabled()
 
     @template_enabled.setter
