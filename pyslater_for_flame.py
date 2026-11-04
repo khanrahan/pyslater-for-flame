@@ -185,7 +185,7 @@ class PySlaterForFlame:
             main.filter_exclude_checked = False
             main.filter_exclude_enabled = False
         else:
-            main.filter_include_enabled = True
+            main.filter_include_enabled = False
 
     def _on_template(self) -> None:
         """Handle TTG Template button press; toggle the path field."""
