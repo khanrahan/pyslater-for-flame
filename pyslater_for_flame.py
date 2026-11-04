@@ -2,13 +2,13 @@
 Script Name: PySlater for Flame
 Written By: Kieran Hanrahan
 
-Script Version: 2.1.1
+Script Version: 2.2.0
 Flame Version: 2025
 
 URL: http://github.com/khanrahan/pyslater-for-flame
 
 Creation Date: 10.19.23
-Update Date: 10.03.25
+Update Date: 11.04.26
 
 Description:
 
@@ -45,7 +45,7 @@ from pyslater_for_flame_slater import PySlater
 from pyslater_for_flame_window_main import WindowMain
 
 TITLE = 'PySlater for Flame'
-VERSION_INFO = (2, 1, 1)
+VERSION_INFO = (2, 2, 0)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 
