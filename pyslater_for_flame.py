@@ -1,6 +1,6 @@
 """
 Script Name: PySlater for Flame
-Written By: Kieran Hanrahan
+Written by: Kieran Hanrahan
 
 Script Version: 2.2.0
 Flame Version: 2025
