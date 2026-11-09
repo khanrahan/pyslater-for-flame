@@ -15,7 +15,7 @@ from pyslater_for_flame_pyflame_line_edit_file_browse import (
     PyFlameLineEditFileBrowse,
 )
 from pyslater_for_flame_pyflame_push_button import PyFlamePushButton
-from pyslater_for_flame_window_mixin import WindowMixin
+from pyslater_for_flame_pyflame_window_mixin import WindowMixin
 
 
 class WindowMain(WindowMixin, QtWidgets.QWidget):
@@ -108,28 +108,64 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     def _init_buttons(self) -> None:
         """Initialize all button widgets used in the window."""
-        self._buttons['ok'] = PyFlameButton(
-            'Ok', self.signal_ok.emit, button_color='blue')
-        self._buttons['close'] = PyFlameButton(
-            'Close', self.signal_close.emit)
-        self._buttons['url_copy'] = PyFlameButton(
-            'Copy', self.signal_url_copy.emit)
-        self._buttons['csv_copy'] = PyFlameButton(
-            'Copy', self.signal_csv_copy.emit)
-        self._buttons['html_copy'] = PyFlameButton(
-            'Copy', self.signal_html_copy.emit)
+        self._buttons['ok'] = PyFlameButton('Ok', button_color='blue')
+        self._buttons['ok'].clicked.connect(self._on_ok_clicked)
+        self._buttons['close'] = PyFlameButton('Close')
+        self._buttons['close'].clicked.connect(self._on_close_clicked)
+        self._buttons['url_copy'] = PyFlameButton('Copy')
+        self._buttons['url_copy'].clicked.connect(self._on_url_copy_clicked)
+        self._buttons['csv_copy'] = PyFlameButton('Copy')
+        self._buttons['csv_copy'].clicked.connect(self._on_csv_copy_clicked)
+        self._buttons['html_copy'] = PyFlameButton('Copy')
+        self._buttons['html_copy'].clicked.connect(self._on_html_copy_clicked)
 
         self._buttons['filter_exclude'] = PyFlamePushButton('Exclude', False)
         self._buttons['filter_exclude'].clicked.connect(
-            self.signal_filter_exclude.emit)
+            self._on_filter_exclude_clicked)
         self._buttons['filter_include'] = PyFlamePushButton('Include', False)
         self._buttons['filter_include'].clicked.connect(
-            self.signal_filter_include.emit)
+            self._on_filter_include_clicked)
 
         self._buttons['template'] = PyFlamePushButton('Type Template', True)
-        self._buttons['template'].clicked.connect(self.signal_template.emit)
+        self._buttons['template'].clicked.connect(self._on_template_clicked)
         self._buttons['html'] = PyFlamePushButton('HTML', True)
-        self._buttons['html'].clicked.connect(self.signal_html.emit)
+        self._buttons['html'].clicked.connect(self._on_html_clicked)
+
+    def _on_ok_clicked(self) -> None:
+        """Emit signal_ok; ignore the checked state clicked emits."""
+        self.signal_ok.emit()
+
+    def _on_close_clicked(self) -> None:
+        """Emit signal_close; ignore the checked state clicked emits."""
+        self.signal_close.emit()
+
+    def _on_url_copy_clicked(self) -> None:
+        """Emit signal_url_copy; ignore the checked state clicked emits."""
+        self.signal_url_copy.emit()
+
+    def _on_csv_copy_clicked(self) -> None:
+        """Emit signal_csv_copy; ignore the checked state clicked emits."""
+        self.signal_csv_copy.emit()
+
+    def _on_html_copy_clicked(self) -> None:
+        """Emit signal_html_copy; ignore the checked state clicked emits."""
+        self.signal_html_copy.emit()
+
+    def _on_filter_exclude_clicked(self) -> None:
+        """Emit signal_filter_exclude; drop the checked state."""
+        self.signal_filter_exclude.emit()
+
+    def _on_filter_include_clicked(self) -> None:
+        """Emit signal_filter_include; drop the checked state."""
+        self.signal_filter_include.emit()
+
+    def _on_template_clicked(self) -> None:
+        """Emit signal_template; ignore the checked state clicked emits."""
+        self.signal_template.emit()
+
+    def _on_html_clicked(self) -> None:
+        """Emit signal_html; ignore the checked state clicked emits."""
+        self.signal_html.emit()
 
     def _init_text_edits(self) -> None:
         """Initialize the read-only log of messages.

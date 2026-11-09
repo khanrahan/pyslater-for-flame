@@ -1,9 +1,9 @@
 """PyFlame Line Edit Widget Module.
 
-Script Version: 1.4.0
+Script Version: 3.0.1
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.04.26
+Update Date: 11.09.26
 
 Description:
     This module provides the PyFlameLineEdit widget class for creating

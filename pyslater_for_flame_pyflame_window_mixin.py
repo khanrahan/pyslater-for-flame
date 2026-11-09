@@ -1,13 +1,14 @@
 """Window Mixin Module.
 
-Script Version: 1.4.0
+Script Version: 3.0.1
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.04.26
+Update Date: 11.09.26
 
 Description:
     This module provides the WindowMixin class for centering windows on the
-    primary screen and finding the Flame main window to parent them to.
+    primary screen and finding the Flame main window to parent them to, and
+    the WindowDragMixin class for dragging frameless windows.
 """
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -78,3 +79,45 @@ class WindowMixin:
         if not self.windowFlags() & QtCore.Qt.FramelessWindowHint:
             rect.translate(0, self._TITLE_BAR_HEIGHT // 2)
         self.setGeometry(rect)
+
+
+class WindowDragMixin:
+    """Mixin class for dragging a frameless window with the mouse.
+
+    Kept apart from WindowMixin so that ordinary main windows, which also
+    use WindowMixin, are not made draggable and do not lose their mouse
+    presses. Inherit it before WindowMixin and the Qt base class, for
+    example: class MyWindow(WindowDragMixin, WindowMixin, QtWidgets.QDialog).
+    A child widget that accepts mouse presses, such as a text edit, blocks the
+    drag where it is.
+    """
+
+    _start_position: QtCore.QPoint | None = None
+
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        """Handle mouse press events for window dragging.
+
+        Stores the initial mouse position when the mouse button is pressed.
+        This is used to enable dragging the frameless window.
+
+        Args:
+            event: Mouse event information from Qt.
+        """
+        self._start_position = event.globalPosition().toPoint()
+
+    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+        """Handle mouse move events for window dragging.
+
+        Moves the window when the mouse is dragged while pressed. Does
+        nothing if the mouse press was not received by this window.
+
+        Args:
+            event: Mouse event information from Qt.
+        """
+        if self._start_position is None:
+            return
+
+        position = event.globalPosition().toPoint()
+        delta = position - self._start_position
+        self.move(self.x() + delta.x(), self.y() + delta.y())
+        self._start_position = position
