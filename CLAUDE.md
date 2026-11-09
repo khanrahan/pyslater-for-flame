@@ -32,9 +32,9 @@ and the HTML page, and must ship with the modules.
   in `pyslater` first, then copy across, along with their tests.
 - `_window_main`: `WindowMain`. It emits Qt signals; the controller connects
   them and pushes data through properties.
-- `_pyflame_*`, `_button_mixin`, `_window_mixin`: copies of pyflame-lib-knhn
-  (`../pyflame-lib-knhn/`) with only their imports renamed. Fix them there first,
-  then copy across.
+- `_pyflame_*`, including the `_pyflame_button_mixin` and
+  `_pyflame_window_mixin`: copies of pyflame-lib-knhn (`../pyflame-lib-knhn/`)
+  with only their imports renamed. Fix them there first, then copy across.
 
 `tests/` has its own `sample_spreadsheet.csv` and `default_template_16x9.type_node`
 fixture, copied from `pyslater`, because the tests expect that template's keywords
