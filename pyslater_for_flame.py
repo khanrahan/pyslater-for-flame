@@ -87,6 +87,8 @@ class PySlaterForFlame:
         }
         self._windows['main'] = WindowMain(
             TITLE_VERSION, self._windows['parent'])
+        if self._windows['parent'] is None:
+            self._message('Could not find Flame main window!')
         self._windows['main'].url = GSHEET
         self._windows['main'].csv_path = path_default
         self._windows['main'].template_path = os.path.join(
