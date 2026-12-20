@@ -1,14 +1,14 @@
 """
 Script Name: PySlater for Flame
-Written By: Kieran Hanrahan
+Written by: Kieran Hanrahan
 
-Script Version: 2.2.0
-Flame Version: 2025
+Script Version: 3.0.0
+Flame Version: 2026
 
 URL: http://github.com/khanrahan/pyslater-for-flame
 
 Creation Date: 10.19.23
-Update Date: 11.04.26
+Update Date: 12.19.26
 
 Description:
 
@@ -40,19 +40,19 @@ from typing import Any
 import flame
 from PySide6 import QtWidgets
 
-from pyslater_for_flame_setup_text_node import SetupTextNode
+from pyslater_for_flame_setup_type_node import SetupTypeNode
 from pyslater_for_flame_slater import PySlater
 from pyslater_for_flame_window_main import WindowMain
 
 TITLE = 'PySlater for Flame'
-VERSION_INFO = (2, 2, 0)
+VERSION_INFO = (3, 0, 0)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 
 MESSAGE_PREFIX = '[PYTHON]'
 
-DEFAULT_TEMPLATE = 'templates/default_template_16x9.ttg'
-DEFAULT_OUTPUT_TTG = '<Spot Code>_<Duration>_<Title>.ttg'
+DEFAULT_TEMPLATE = 'templates/default_template_16x9.type_node'
+DEFAULT_OUTPUT = '<Spot Code>_<Duration>_<Title>.type_node'
 GSHEET = (
     'https://docs.google.com/spreadsheets/d/'
     '1Sx1WKpJlonNEdL-JeLzsJ6ybL6GxgHXP3RXasoQ8fB4/edit?usp=sharing'
@@ -78,7 +78,7 @@ class PySlaterForFlame:
 
         project_name = flame.project.current_project.project_name
         path_default = os.path.realpath(
-            os.path.join(SETUPS_ROOT, project_name, 'text', 'flame'))
+            os.path.join(SETUPS_ROOT, project_name, 'type', 'flame'))
 
         # Windows
         self._windows = {
@@ -87,12 +87,14 @@ class PySlaterForFlame:
         }
         self._windows['main'] = WindowMain(
             TITLE_VERSION, self._windows['parent'])
+        if self._windows['parent'] is None:
+            self._message('Could not find Flame main window!')
         self._windows['main'].url = GSHEET
         self._windows['main'].csv_path = path_default
         self._windows['main'].template_path = os.path.join(
             self._script_dir, DEFAULT_TEMPLATE)
         self._windows['main'].output_path = path_default
-        self._windows['main'].output_pattern = DEFAULT_OUTPUT_TTG
+        self._windows['main'].output_pattern = DEFAULT_OUTPUT
 
         # Window signals
         self._windows['main'].signal_url_copy.connect(self._on_url_copy)
@@ -188,7 +190,7 @@ class PySlaterForFlame:
             main.filter_include_enabled = False
 
     def _on_template(self) -> None:
-        """Handle TTG Template button press; toggle the path field."""
+        """Handle Type Template button press; toggle the path field."""
         main = self._windows['main']
         main.template_enabled = not main.template_enabled
 
@@ -230,7 +232,7 @@ class PySlaterForFlame:
     def _make_slates(self) -> None:
         """Assemble all the arguments and run PySlater."""
         main = self._windows['main']
-        setup = SetupTextNode(main.template_path) if main.template_enabled else None
+        setup = SetupTypeNode(main.template_path) if main.template_enabled else None
         self._pys = PySlater(
             csv_file=main.csv_path,
             filter_include=self._filter_include(),
@@ -264,8 +266,7 @@ def get_main_menu_custom_ui_actions() -> list[dict[str, Any]]:
     action = {
         'name': 'PySlater for Flame',
         'execute': PySlaterForFlame,
-        'minimumVersion': '2025.0.0.0',
-        'maximumVersion': '2025.9.9.9',
+        'minimumVersion': '2026.0.0.0',
     }
     menu = {'name': menu_name, 'actions': [action]}
     return [menu]

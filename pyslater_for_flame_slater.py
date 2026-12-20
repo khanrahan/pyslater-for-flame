@@ -113,7 +113,7 @@ class PySlater:
     @staticmethod
     def _common_path(paths: list[str]) -> str:
         """Return the common parent directory of a list of paths."""
-        return os.path.dirname(os.path.commonprefix(paths))
+        return os.path.commonpath([os.path.dirname(path) for path in paths])
 
     @staticmethod
     def _filename_no_ext(filepath: str) -> str:

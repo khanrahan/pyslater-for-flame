@@ -15,7 +15,7 @@ from pyslater_for_flame_pyflame_line_edit_file_browse import (
     PyFlameLineEditFileBrowse,
 )
 from pyslater_for_flame_pyflame_push_button import PyFlamePushButton
-from pyslater_for_flame_window_mixin import WindowMixin
+from pyslater_for_flame_pyflame_window_mixin import WindowMixin
 
 
 class WindowMain(WindowMixin, QtWidgets.QWidget):
@@ -23,7 +23,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     This class provides the primary interface for the application, including:
     - Spreadsheet URL and CSV file path, each with a Copy button
-    - TTG template path
+    - Type template path
     - Include and Exclude filters
     - Output path and filename pattern
     - HTML page path with a Copy button
@@ -37,7 +37,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         signal_csv_copy: Emitted when the CSV Copy button is clicked.
         signal_filter_exclude: Emitted when the Exclude button is clicked.
         signal_filter_include: Emitted when the Include button is clicked.
-        signal_template: Emitted when the TTG Template button is clicked.
+        signal_template: Emitted when the Type Template button is clicked.
         signal_html: Emitted when the HTML button is clicked.
         signal_html_copy: Emitted when the HTML Copy button is clicked.
         signal_ok: Emitted when the Ok button is clicked.
@@ -96,7 +96,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
     def _init_line_edits(self) -> None:
         """Initialize all line edit widgets used in the window."""
         self._line_edits['csv_path'] = PyFlameLineEditFileBrowse('*.csv')
-        self._line_edits['template_path'] = PyFlameLineEditFileBrowse('*.ttg')
+        self._line_edits['template_path'] = PyFlameLineEditFileBrowse('*.type_node')
 
         self._line_edits['filter_include'] = PyFlameLineEdit('')
         self._line_edits['filter_include'].setEnabled(False)
@@ -108,28 +108,64 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     def _init_buttons(self) -> None:
         """Initialize all button widgets used in the window."""
-        self._buttons['ok'] = PyFlameButton(
-            'Ok', self.signal_ok.emit, button_color='blue')
-        self._buttons['close'] = PyFlameButton(
-            'Close', self.signal_close.emit)
-        self._buttons['url_copy'] = PyFlameButton(
-            'Copy', self.signal_url_copy.emit)
-        self._buttons['csv_copy'] = PyFlameButton(
-            'Copy', self.signal_csv_copy.emit)
-        self._buttons['html_copy'] = PyFlameButton(
-            'Copy', self.signal_html_copy.emit)
+        self._buttons['ok'] = PyFlameButton('Ok', button_color='blue')
+        self._buttons['ok'].clicked.connect(self._on_ok_clicked)
+        self._buttons['close'] = PyFlameButton('Close')
+        self._buttons['close'].clicked.connect(self._on_close_clicked)
+        self._buttons['url_copy'] = PyFlameButton('Copy')
+        self._buttons['url_copy'].clicked.connect(self._on_url_copy_clicked)
+        self._buttons['csv_copy'] = PyFlameButton('Copy')
+        self._buttons['csv_copy'].clicked.connect(self._on_csv_copy_clicked)
+        self._buttons['html_copy'] = PyFlameButton('Copy')
+        self._buttons['html_copy'].clicked.connect(self._on_html_copy_clicked)
 
         self._buttons['filter_exclude'] = PyFlamePushButton('Exclude', False)
         self._buttons['filter_exclude'].clicked.connect(
-            self.signal_filter_exclude.emit)
+            self._on_filter_exclude_clicked)
         self._buttons['filter_include'] = PyFlamePushButton('Include', False)
         self._buttons['filter_include'].clicked.connect(
-            self.signal_filter_include.emit)
+            self._on_filter_include_clicked)
 
-        self._buttons['template'] = PyFlamePushButton('TTG Template', True)
-        self._buttons['template'].clicked.connect(self.signal_template.emit)
+        self._buttons['template'] = PyFlamePushButton('Type Template', True)
+        self._buttons['template'].clicked.connect(self._on_template_clicked)
         self._buttons['html'] = PyFlamePushButton('HTML', True)
-        self._buttons['html'].clicked.connect(self.signal_html.emit)
+        self._buttons['html'].clicked.connect(self._on_html_clicked)
+
+    def _on_ok_clicked(self) -> None:
+        """Emit signal_ok; ignore the checked state clicked emits."""
+        self.signal_ok.emit()
+
+    def _on_close_clicked(self) -> None:
+        """Emit signal_close; ignore the checked state clicked emits."""
+        self.signal_close.emit()
+
+    def _on_url_copy_clicked(self) -> None:
+        """Emit signal_url_copy; ignore the checked state clicked emits."""
+        self.signal_url_copy.emit()
+
+    def _on_csv_copy_clicked(self) -> None:
+        """Emit signal_csv_copy; ignore the checked state clicked emits."""
+        self.signal_csv_copy.emit()
+
+    def _on_html_copy_clicked(self) -> None:
+        """Emit signal_html_copy; ignore the checked state clicked emits."""
+        self.signal_html_copy.emit()
+
+    def _on_filter_exclude_clicked(self) -> None:
+        """Emit signal_filter_exclude; drop the checked state."""
+        self.signal_filter_exclude.emit()
+
+    def _on_filter_include_clicked(self) -> None:
+        """Emit signal_filter_include; drop the checked state."""
+        self.signal_filter_include.emit()
+
+    def _on_template_clicked(self) -> None:
+        """Emit signal_template; ignore the checked state clicked emits."""
+        self.signal_template.emit()
+
+    def _on_html_clicked(self) -> None:
+        """Emit signal_html; ignore the checked state clicked emits."""
+        self.signal_html.emit()
 
     def _init_text_edits(self) -> None:
         """Initialize the read-only log of messages.
@@ -246,7 +282,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def url(self) -> str:
-        """Get or set the spreadsheet URL."""
+        """The spreadsheet URL. Can be set."""
         return self._labels['url_text'].text()
 
     @url.setter
@@ -255,7 +291,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def csv_path(self) -> str:
-        """Get or set the CSV file path."""
+        """The CSV file path. Can be set."""
         return self._line_edits['csv_path'].text()
 
     @csv_path.setter
@@ -264,7 +300,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def template_path(self) -> str:
-        """Get or set the TTG template path."""
+        """The Type template path. Can be set."""
         return self._line_edits['template_path'].text()
 
     @template_path.setter
@@ -273,7 +309,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def template_enabled(self) -> bool:
-        """Get or set whether the TTG template path field is enabled."""
+        """Whether the Type template path field is enabled. Can be set."""
         return self._line_edits['template_path'].isEnabled()
 
     @template_enabled.setter
@@ -282,7 +318,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_include(self) -> str:
-        """Get or set the Include filter text."""
+        """The Include filter text. Can be set."""
         return self._line_edits['filter_include'].text()
 
     @filter_include.setter
@@ -291,7 +327,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_include_enabled(self) -> bool:
-        """Get or set whether the Include filter field is enabled."""
+        """Whether the Include filter field is enabled. Can be set."""
         return self._line_edits['filter_include'].isEnabled()
 
     @filter_include_enabled.setter
@@ -300,7 +336,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_include_checked(self) -> bool:
-        """Get or set whether the Include button is checked."""
+        """Whether the Include button is checked. Can be set."""
         return self._buttons['filter_include'].isChecked()
 
     @filter_include_checked.setter
@@ -309,7 +345,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_exclude(self) -> str:
-        """Get or set the Exclude filter text."""
+        """The Exclude filter text. Can be set."""
         return self._line_edits['filter_exclude'].text()
 
     @filter_exclude.setter
@@ -318,7 +354,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_exclude_enabled(self) -> bool:
-        """Get or set whether the Exclude filter field is enabled."""
+        """Whether the Exclude filter field is enabled. Can be set."""
         return self._line_edits['filter_exclude'].isEnabled()
 
     @filter_exclude_enabled.setter
@@ -327,7 +363,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_exclude_checked(self) -> bool:
-        """Get or set whether the Exclude button is checked."""
+        """Whether the Exclude button is checked. Can be set."""
         return self._buttons['filter_exclude'].isChecked()
 
     @filter_exclude_checked.setter
@@ -336,7 +372,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def output_path(self) -> str:
-        """Get or set the output folder path."""
+        """The output folder path. Can be set."""
         return self._line_edits['output_path'].text()
 
     @output_path.setter
@@ -345,7 +381,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def output_pattern(self) -> str:
-        """Get or set the output filename pattern."""
+        """The output filename pattern. Can be set."""
         return self._line_edits['output_pattern'].text()
 
     @output_pattern.setter
@@ -354,7 +390,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def html_path(self) -> str:
-        """Get or set the HTML page path shown."""
+        """The HTML page path shown. Can be set."""
         return self._labels['html_path'].text()
 
     @html_path.setter
@@ -363,7 +399,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def html_enabled(self) -> bool:
-        """Get or set whether the HTML page path is enabled."""
+        """Whether the HTML page path is enabled. Can be set."""
         return self._labels['html_path'].isEnabled()
 
     @html_enabled.setter

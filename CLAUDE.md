@@ -4,10 +4,9 @@ Autodesk Flame plugin (Python 3.11, PySide6) that generates slates from a CSV,
 using the `PySlater` class from `../pyslater/`. It follows the layout of
 `../continue-folder/` (see the `flame-script-refactor` skill).
 
-Text is on its way out. v2.X.X writes TTGs for Text TimelineFX and is limited to
-Flame 2025 by `maximumVersion`, because Text TimelineFX is deprecated in Flame
-2026. v3.X.X will write `.type_node` files for Type TimelineFX on Flame 2026 and
-newer, and will no longer offer Text.
+v2.X.X wrote TTGs for Text TimelineFX and was limited to Flame 2025, because Text
+TimelineFX is deprecated in Flame 2026. v3.X.X writes `.type_node` files for Type
+TimelineFX on Flame 2026 and newer, and has no Text.
 
 ## Running things
 
@@ -27,20 +26,21 @@ and the HTML page, and must ship with the modules.
 
 - `pyslater_for_flame.py`: entry point and controller (`PySlaterForFlame`), the
   Flame menu hook, and `TITLE` / `VERSION_INFO` constants.
-- `_slater`, `_setup_text_node`: exact copies of `pyslater_slater.py` and
-  `pyslater_setup_text_node.py` from `pyslater`. They import nothing from each
+- `_slater`, `_setup_type_node`: exact copies of `pyslater_slater.py` and
+  `pyslater_setup_type_node.py` from `pyslater`. They import nothing from each
   other. `_slater` must stay free of Flame and Qt, and is handed a setup. Fix them
   in `pyslater` first, then copy across, along with their tests.
 - `_window_main`: `WindowMain`. It emits Qt signals; the controller connects
   them and pushes data through properties.
-- `_pyflame_*`, `_button_mixin`, `_window_mixin`: copies of pyflame-lib-knhn
-  (`../pyflame-lib-knhn/`) with only their imports renamed. Fix them there first,
-  then copy across.
+- `_pyflame_*`, including the `_pyflame_button_mixin` and
+  `_pyflame_window_mixin`: copies of pyflame-lib-knhn (`../pyflame-lib-knhn/`)
+  with only their imports renamed. Fix them there first, then copy across.
 
-`tests/` has its own `sample_spreadsheet.csv` and `default_template_16x9.ttg`, both
-copied from `pyslater`, because the tests expect that template's keywords. The
-template in `templates/` is a different one, with fewer keywords, so don't point
-the tests at it.
+`tests/` has its own `sample_spreadsheet.csv` and `default_template_16x9.type_node`
+fixture, copied from `pyslater`, because the tests expect that template's keywords
+(Title, Spot Code, Duration, Audio, Date). `test_setup_type_node.py` is copied from
+`pyslater` with only its imports and paths changed. `test_slater.py` here
+deliberately differs from `pyslater`'s, which still runs on TTG, so don't recopy it.
 
 ## Conventions
 
@@ -64,5 +64,5 @@ the tests at it.
 
 ## Local files
 
-`TEMP.py` is gitignored. The untracked `templates/*.type_node*` files are for
-v3.X.X, so leave them out of v2 commits. Stage files by name.
+`TEMP.py` is gitignored. The `.type_node.p` and `.type_node.zip` files next to the
+template in `templates/` stay untracked. Stage files by name.
