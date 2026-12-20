@@ -282,7 +282,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def url(self) -> str:
-        """Get or set the spreadsheet URL."""
+        """The spreadsheet URL. Can be set."""
         return self._labels['url_text'].text()
 
     @url.setter
@@ -291,7 +291,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def csv_path(self) -> str:
-        """Get or set the CSV file path."""
+        """The CSV file path. Can be set."""
         return self._line_edits['csv_path'].text()
 
     @csv_path.setter
@@ -300,7 +300,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def template_path(self) -> str:
-        """Get or set the Type template path."""
+        """The Type template path. Can be set."""
         return self._line_edits['template_path'].text()
 
     @template_path.setter
@@ -309,7 +309,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def template_enabled(self) -> bool:
-        """Get or set whether the Type template path field is enabled."""
+        """Whether the Type template path field is enabled. Can be set."""
         return self._line_edits['template_path'].isEnabled()
 
     @template_enabled.setter
@@ -318,7 +318,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_include(self) -> str:
-        """Get or set the Include filter text."""
+        """The Include filter text. Can be set."""
         return self._line_edits['filter_include'].text()
 
     @filter_include.setter
@@ -327,7 +327,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_include_enabled(self) -> bool:
-        """Get or set whether the Include filter field is enabled."""
+        """Whether the Include filter field is enabled. Can be set."""
         return self._line_edits['filter_include'].isEnabled()
 
     @filter_include_enabled.setter
@@ -336,7 +336,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_include_checked(self) -> bool:
-        """Get or set whether the Include button is checked."""
+        """Whether the Include button is checked. Can be set."""
         return self._buttons['filter_include'].isChecked()
 
     @filter_include_checked.setter
@@ -345,7 +345,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_exclude(self) -> str:
-        """Get or set the Exclude filter text."""
+        """The Exclude filter text. Can be set."""
         return self._line_edits['filter_exclude'].text()
 
     @filter_exclude.setter
@@ -354,7 +354,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_exclude_enabled(self) -> bool:
-        """Get or set whether the Exclude filter field is enabled."""
+        """Whether the Exclude filter field is enabled. Can be set."""
         return self._line_edits['filter_exclude'].isEnabled()
 
     @filter_exclude_enabled.setter
@@ -363,7 +363,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def filter_exclude_checked(self) -> bool:
-        """Get or set whether the Exclude button is checked."""
+        """Whether the Exclude button is checked. Can be set."""
         return self._buttons['filter_exclude'].isChecked()
 
     @filter_exclude_checked.setter
@@ -372,7 +372,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def output_path(self) -> str:
-        """Get or set the output folder path."""
+        """The output folder path. Can be set."""
         return self._line_edits['output_path'].text()
 
     @output_path.setter
@@ -381,7 +381,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def output_pattern(self) -> str:
-        """Get or set the output filename pattern."""
+        """The output filename pattern. Can be set."""
         return self._line_edits['output_pattern'].text()
 
     @output_pattern.setter
@@ -390,7 +390,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def html_path(self) -> str:
-        """Get or set the HTML page path shown."""
+        """The HTML page path shown. Can be set."""
         return self._labels['html_path'].text()
 
     @html_path.setter
@@ -399,7 +399,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def html_enabled(self) -> bool:
-        """Get or set whether the HTML page path is enabled."""
+        """Whether the HTML page path is enabled. Can be set."""
         return self._labels['html_path'].isEnabled()
 
     @html_enabled.setter
